@@ -11,12 +11,16 @@ const { PDFDocument, StandardFonts, rgb } = require("pdf-lib");
 const app = express();
 const PORT = process.env.PORT || 10000;
 
+app.disable("x-powered-by");
+app.set("trust proxy", 1);
+
+// EVENT CONFIGURATION
+
 const EVENT = "Bayern vs Ajax";
 const EVENT_DATE = "5 January 2027";
 const EVENT_TIME = "4:00 PM EAT";
 const EVENT_VENUE = "Raila Odinga International Stadium, Nairobi";
 
-// CORRECT PRIMARY WEBSITE
 const FRONTEND_URL = "https://www.talantasportscitytickets.com/";
 
 const PAYSTACK_URL = "https://api.paystack.co";
@@ -27,11 +31,29 @@ const RESERVATION_MINUTES = 15;
 const MAX_QUANTITY = 20;
 const SEATS_PER_SECTION = 60;
 
+const EMAIL_SENDING_STALE_MINUTES = 5;
+
 const TICKET_TYPES = {
-  Regular: { price: 2500, capacity: 50000, color: [0.75, 0.18, 0.20] },
-  VIP: { price: 5000, capacity: 15000, color: [0.10, 0.35, 0.75] },
-  VVIP: { price: 15000, capacity: 5000, color: [0.38, 0.20, 0.65] },
-  "VVIP PREMIUM": { price: 75000, capacity: 100, color: [0.70, 0.48, 0.10] }
+  Regular: {
+    price: 2500,
+    capacity: 50000,
+    color: [0.75, 0.18, 0.20]
+  },
+  VIP: {
+    price: 5000,
+    capacity: 15000,
+    color: [0.10, 0.35, 0.75]
+  },
+  VVIP: {
+    price: 15000,
+    capacity: 5000,
+    color: [0.38, 0.20, 0.65]
+  },
+  "VVIP PREMIUM": {
+    price: 75000,
+    capacity: 100,
+    color: [0.70, 0.48, 0.10]
+  }
 };
 
 const LEVEL_SECTIONS = {
@@ -40,7 +62,7 @@ const LEVEL_SECTIONS = {
   3: { first: 401, last: 435 }
 };
 
-// FIREBASE INITIALIZATION
+// FIREBASE
 
 const SERVICE_ACCOUNT_PATH =
   process.env.GOOGLE_APPLICATION_CREDENTIALS ||
@@ -61,7 +83,7 @@ if (!admin.apps.length) {
 const db = admin.firestore();
 const Timestamp = admin.firestore.Timestamp;
 
-// CORRECTED CORS CONFIGURATION
+// CORS
 
 const ALLOWED_ORIGINS = new Set([
   "https://talantasportscitytickets.com",
@@ -69,11 +91,9 @@ const ALLOWED_ORIGINS = new Set([
   "http://talantasportscitytickets.com",
   "http://www.talantasportscitytickets.com",
 
-  // Secondary website
   "https://talantacity.com",
   "https://www.talantacity.com",
 
-  // Development
   "https://kisima614.github.io",
   "http://localhost:3000"
 ]);
@@ -87,17 +107,28 @@ app.use(cors({
     console.log("CORS blocked origin:", origin);
     return callback(new Error("Origin not allowed by CORS"));
   },
-
   methods: ["GET", "POST", "OPTIONS"],
-
   allowedHeaders: [
     "Content-Type",
     "Authorization",
     "x-ticket-scanner-key"
   ],
-
   optionsSuccessStatus: 204
 }));
+
+// BASIC SECURITY HEADERS
+
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+  next();
+});
+
+// JSON PARSER
+// Retain rawBody for Paystack webhook signature verification.
 
 app.use(express.json({
   limit: "1mb",
@@ -105,6 +136,91 @@ app.use(express.json({
     req.rawBody = Buffer.from(buffer);
   }
 }));
+
+// LIGHTWEIGHT RATE LIMITING
+// No additional npm package required.
+
+const rateLimitStore = new Map();
+
+function rateLimit({
+  windowMs = 60000,
+  max = 100,
+  message = "Too many requests. Please try again shortly."
+} = {}) {
+  return (req, res, next) => {
+    const ip = String(
+      req.ip ||
+      req.headers["x-forwarded-for"] ||
+      req.socket.remoteAddress ||
+      "unknown"
+    ).split(",")[0].trim();
+
+    const key = `${req.path}:${ip}`;
+    const now = Date.now();
+
+    let record = rateLimitStore.get(key);
+
+    if (!record || now >= record.resetAt) {
+      record = {
+        count: 0,
+        resetAt: now + windowMs
+      };
+    }
+
+    record.count += 1;
+    rateLimitStore.set(key, record);
+
+    if (rateLimitStore.size > 10000) {
+      for (const [storedKey, storedValue] of rateLimitStore) {
+        if (now >= storedValue.resetAt) {
+          rateLimitStore.delete(storedKey);
+        }
+      }
+    }
+
+    res.setHeader("RateLimit-Limit", max);
+    res.setHeader(
+      "RateLimit-Remaining",
+      Math.max(0, max - record.count)
+    );
+
+    if (record.count > max) {
+      res.setHeader(
+        "Retry-After",
+        Math.ceil((record.resetAt - now) / 1000)
+      );
+
+      return res.status(429).json({
+        status: false,
+        message
+      });
+    }
+
+    next();
+  };
+}
+
+const seatLimit = rateLimit({
+  windowMs: 60000,
+  max: 120,
+  message: "Too many seat requests. Please wait a moment."
+});
+
+const paymentLimit = rateLimit({
+  windowMs: 600000,
+  max: 8,
+  message: "Too many payment attempts. Please wait before trying again."
+});
+
+const statusLimit = rateLimit({
+  windowMs: 60000,
+  max: 60
+});
+
+const scannerLimit = rateLimit({
+  windowMs: 60000,
+  max: 40
+});
 
 // AUTHENTICATION HELPERS
 
@@ -193,7 +309,8 @@ function seatDocument(seatId) {
 }
 
 function ticketColor(ticketType) {
-  const values = TICKET_TYPES[ticketType]?.color || [0.05, 0.12, 0.25];
+  const values = TICKET_TYPES[ticketType]?.color ||
+    [0.05, 0.12, 0.25];
 
   return rgb(values[0], values[1], values[2]);
 }
@@ -212,6 +329,15 @@ function safeCompare(a, b) {
 
   return first.length === second.length &&
     crypto.timingSafeEqual(first, second);
+}
+
+function getErrorMessage(error) {
+  return String(
+    error.response?.data?.message ||
+    error.response?.data?.data?.message ||
+    error.message ||
+    "An unexpected error occurred."
+  ).slice(0, 500);
 }
 
 // VALIDATE STADIUM SEATS
@@ -461,7 +587,7 @@ async function createTicketPDF(ticket) {
   return Buffer.from(await pdf.save());
 }
 
-// RESEND EMAIL HELPER
+// RESEND EMAIL
 
 async function sendResendEmail({ to, subject, html, attachments }) {
   if (!process.env.RESEND_API_KEY) {
@@ -513,12 +639,16 @@ async function sendBookingNotifications(reference) {
 
     const current = currentSnap.data();
 
-    if (
-      current.status !== "paid" ||
-      current.emailNotificationStatus === "sent" ||
-      current.emailNotificationStatus === "sending"
-    ) {
-      return false;
+    if (current.status !== "paid") return false;
+    if (current.emailNotificationStatus === "sent") return false;
+
+    if (current.emailNotificationStatus === "sending") {
+      const started = current.emailNotificationStartedAt?.toMillis?.() || 0;
+      const staleAfter = EMAIL_SENDING_STALE_MINUTES * 60 * 1000;
+
+      if (Date.now() - started < staleAfter) {
+        return false;
+      }
     }
 
     tx.update(bookingRef, {
@@ -647,9 +777,7 @@ async function sendBookingNotifications(reference) {
 
     await bookingRef.update({
       emailNotificationStatus: "failed",
-      emailNotificationError: String(
-        error.response?.data?.message || error.message
-      ).slice(0, 500),
+      emailNotificationError: getErrorMessage(error),
       emailNotificationFailedAt: Timestamp.now()
     }).catch(updateError => {
       console.error("Could not update email status:", updateError.message);
@@ -690,11 +818,11 @@ async function releaseBooking(reference) {
       held: Math.max(0, (counter.held || 0) - booking.quantity)
     });
 
-    seatSnaps.forEach((snap, index) => {
+    seatSnaps.forEach((seatSnap, index) => {
       if (
-        snap.exists &&
-        snap.data().reference === reference &&
-        snap.data().status === "pending"
+        seatSnap.exists &&
+        seatSnap.data().reference === reference &&
+        seatSnap.data().status === "pending"
       ) {
         tx.delete(seatRefs[index]);
       }
@@ -772,27 +900,32 @@ async function createReservation(details) {
       seatSnaps.push(await tx.get(ref));
     }
 
-    for (const snap of seatSnaps) {
-      if (snap.exists) {
-        const existing = snap.data();
+    const now = Date.now();
 
-        if (
-          existing.status === "paid" ||
-          (
-            existing.status === "pending" &&
-            existing.expiresAt &&
-            existing.expiresAt.toMillis() > Date.now()
-          )
-        ) {
-          throw new Error(
-            "One or more selected seats are already taken. Please choose different seats."
-          );
-        }
+    for (const seatSnap of seatSnaps) {
+      if (!seatSnap.exists) continue;
+
+      const existing = seatSnap.data();
+
+      if (existing.status === "paid") {
+        throw new Error(
+          "One or more selected seats are already sold. Please choose different seats."
+        );
+      }
+
+      if (
+        existing.status === "pending" &&
+        existing.expiresAt &&
+        existing.expiresAt.toMillis() > now
+      ) {
+        throw new Error(
+          "One or more selected seats are reserved. Please choose different seats."
+        );
       }
     }
 
     const expiresAt = Timestamp.fromDate(
-      new Date(Date.now() + RESERVATION_MINUTES * 60 * 1000)
+      new Date(now + RESERVATION_MINUTES * 60 * 1000)
     );
 
     tx.set(counterRef, {
@@ -837,6 +970,31 @@ async function createReservation(details) {
     });
 
     return { seats, expiresAt };
+  });
+}
+
+// RECORD A SUCCESSFUL PAYMENT THAT NEEDS MANUAL SEAT REVIEW
+
+async function recordPaymentNeedsReview(reference, paymentReference, reason) {
+  const bookingRef = db.collection("bookings").doc(reference);
+
+  await db.runTransaction(async tx => {
+    const snap = await tx.get(bookingRef);
+
+    if (!snap.exists) return;
+
+    const booking = snap.data();
+
+    if (booking.status === "paid") return;
+
+    tx.update(bookingRef, {
+      status: "payment_review",
+      paymentStatus: "success",
+      paymentReference,
+      paymentReconciliationStatus: "manual_review",
+      paymentReconciliationReason: String(reason).slice(0, 500),
+      paymentReviewAt: Timestamp.now()
+    });
   });
 }
 
@@ -888,13 +1046,15 @@ async function finalizeBooking(reference, paymentReference) {
       seatSnaps.push(await tx.get(ref));
     }
 
-    for (const snap of seatSnaps) {
+    for (const seatSnap of seatSnaps) {
       if (
-        !snap.exists ||
-        snap.data().reference !== reference ||
-        snap.data().status !== "pending"
+        !seatSnap.exists ||
+        seatSnap.data().reference !== reference ||
+        seatSnap.data().status !== "pending"
       ) {
-        throw new Error("One or more seat reservations are no longer valid.");
+        throw new Error(
+          "One or more seat reservations are no longer valid."
+        );
       }
     }
 
@@ -906,7 +1066,7 @@ async function finalizeBooking(reference, paymentReference) {
       const existing = await tx.get(ticketRef);
 
       if (existing.exists) {
-        throw new Error("Ticket ID collision. Please retry payment verification.");
+        throw new Error("Ticket ID collision. Please retry verification.");
       }
     }
 
@@ -917,7 +1077,7 @@ async function finalizeBooking(reference, paymentReference) {
       held: Math.max(0, (counter.held || 0) - booking.quantity)
     });
 
-    seatSnaps.forEach((snap, index) => {
+    seatSnaps.forEach((seatSnap, index) => {
       tx.update(seatRefs[index], {
         status: "paid",
         paidAt: now,
@@ -937,8 +1097,8 @@ async function finalizeBooking(reference, paymentReference) {
       status: "paid",
       paymentStatus: "success",
       ticketNumber: preparedTickets[0].ticketNumber,
-      ticketNumbers: preparedTickets.map(t => t.ticketNumber),
-      ticketIds: preparedTickets.map(t => t.id),
+      ticketNumbers: preparedTickets.map(ticket => ticket.ticketNumber),
+      ticketIds: preparedTickets.map(ticket => ticket.id),
       paymentReference,
       paidAt: now
     };
@@ -947,6 +1107,31 @@ async function finalizeBooking(reference, paymentReference) {
 
     return confirmed;
   });
+}
+
+// FINALIZE OR FLAG A VERIFIED PAYMENT
+
+async function finalizeVerifiedPayment(reference, paymentReference) {
+  try {
+    return await finalizeBooking(reference, paymentReference);
+  } catch (error) {
+    if (
+      error.message.includes("seat reservations are no longer valid") ||
+      error.message.includes("Booking is no longer pending")
+    ) {
+      await recordPaymentNeedsReview(
+        reference,
+        paymentReference,
+        error.message
+      );
+
+      throw new Error(
+        "Payment was confirmed, but the original seats need manual review. Please contact Talanta Sport City and do not pay again."
+      );
+    }
+
+    throw error;
+  }
 }
 
 // VERIFY PAYSTACK CARD PAYMENT
@@ -963,6 +1148,12 @@ async function confirmCardPayment(reference) {
   if (booking.status === "paid") {
     await sendBookingNotifications(reference);
     return booking;
+  }
+
+  if (booking.status === "payment_review") {
+    throw new Error(
+      "Payment was received and requires manual booking review. Do not pay again."
+    );
   }
 
   if (
@@ -992,9 +1183,11 @@ async function confirmCardPayment(reference) {
     throw new Error("Paystack card payment verification failed.");
   }
 
-  const confirmed = await finalizeBooking(reference, reference);
+  const confirmed = await finalizeVerifiedPayment(reference, reference);
 
-  await sendBookingNotifications(reference);
+  if (confirmed.status === "paid") {
+    await sendBookingNotifications(reference);
+  }
 
   return confirmed;
 }
@@ -1014,6 +1207,12 @@ async function confirmMpesaPayment(reference) {
   if (booking.status === "paid") {
     await sendBookingNotifications(reference);
     return booking;
+  }
+
+  if (booking.status === "payment_review") {
+    throw new Error(
+      "Payment was received and requires manual booking review. Do not pay again."
+    );
   }
 
   if (
@@ -1038,25 +1237,27 @@ async function confirmMpesaPayment(reference) {
   if (
     payment.success !== true ||
     String(payment.status).toUpperCase() !== "SUCCESS" ||
-    payment.provider !== "m-pesa" ||
-    payment.reference !== booking.payheroReference
+    String(payment.provider || "").toLowerCase() !== "m-pesa" ||
+    String(payment.reference) !== String(booking.payheroReference)
   ) {
     throw new Error("PayHero has not confirmed this M-Pesa payment.");
   }
 
-  const confirmed = await finalizeBooking(
+  const confirmed = await finalizeVerifiedPayment(
     reference,
     payment.provider_reference ||
     payment.third_party_reference ||
     booking.payheroReference
   );
 
-  await sendBookingNotifications(reference);
+  if (confirmed.status === "paid") {
+    await sendBookingNotifications(reference);
+  }
 
   return confirmed;
 }
 
-// HOME / SERVER HEALTH CHECK
+// HOME / HEALTH CHECK
 
 app.get("/", (req, res) => {
   res.json({
@@ -1078,9 +1279,9 @@ app.get("/", (req, res) => {
   });
 });
 
-// OPTIMIZED SEAT AVAILABILITY
+// SEAT AVAILABILITY
 
-app.get("/api/seats/:level/:section", async (req, res) => {
+app.get("/api/seats/:level/:section", seatLimit, async (req, res) => {
   const startedAt = Date.now();
 
   try {
@@ -1106,7 +1307,6 @@ app.get("/api/seats/:level/:section", async (req, res) => {
       { length: SEATS_PER_SECTION },
       (_, index) => {
         const number = index + 1;
-
         const id =
           `L${level}-S${section}-N${String(number).padStart(2, "0")}`;
 
@@ -1196,7 +1396,7 @@ app.get("/api/tickets/availability", async (req, res) => {
       };
     });
 
-    res.json({
+    return res.json({
       status: true,
       availability: result
     });
@@ -1204,7 +1404,7 @@ app.get("/api/tickets/availability", async (req, res) => {
   } catch (error) {
     console.error("Availability error:", error.message);
 
-    res.status(500).json({
+    return res.status(500).json({
       status: false,
       message: "Unable to retrieve ticket availability."
     });
@@ -1213,10 +1413,10 @@ app.get("/api/tickets/availability", async (req, res) => {
 
 // INITIALIZE PAYMENT
 
-app.post("/api/payments/initialize", async (req, res) => {
+app.post("/api/payments/initialize", paymentLimit, async (req, res) => {
   let reference;
   let reservationCreated = false;
-  let chargeAccepted = false;
+  let providerRequestStarted = false;
 
   try {
     const {
@@ -1242,9 +1442,10 @@ app.post("/api/payments/initialize", async (req, res) => {
     if (
       typeof name !== "string" ||
       !name.trim() ||
-      name.length > 100 ||
+      name.trim().length > 100 ||
       typeof email !== "string" ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      email.length > 150 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
       typeof phone !== "string" ||
       phone.length > 20
     ) {
@@ -1283,15 +1484,15 @@ app.post("/api/payments/initialize", async (req, res) => {
       throw new Error("Choose M-Pesa or bank card.");
     }
 
-    if (isCard && !process.env.PAYSTACK_SECRET_KEY) {
-      throw new Error("Paystack is not configured.");
-    }
-
-    if (isMobile && !process.env.PAYHERO_CHANNEL_ID) {
-      throw new Error("PayHero channel ID is missing.");
+    if (isCard) {
+      paymentHeaders();
     }
 
     if (isMobile) {
+      if (!process.env.PAYHERO_CHANNEL_ID) {
+        throw new Error("PayHero channel ID is missing.");
+      }
+
       payheroHeaders();
     }
 
@@ -1315,13 +1516,26 @@ app.post("/api/payments/initialize", async (req, res) => {
     reservationCreated = true;
 
     const amount = type.price * quantity;
+    const bookingRef = db.collection("bookings").doc(reference);
 
-    // PAYSTACK CARD PAYMENT
+    // Store the payment provider BEFORE calling it.
+    // This helps recover if the provider accepts payment
+    // but the network response is lost.
+
+    await bookingRef.update({
+      paymentProvider: isCard ? "paystack" : "payhero",
+      paymentInitializationStatus: "requesting",
+      paymentRequestStartedAt: Timestamp.now()
+    });
+
+    // PAYSTACK CARD
 
     if (isCard) {
       const callback =
         process.env.CALLBACK_URL ||
         "https://talanta-sport-city-backend.onrender.com/api/payments/verify";
+
+      providerRequestStarted = true;
 
       const response = await axios.post(
         `${PAYSTACK_URL}/transaction/initialize`,
@@ -1358,10 +1572,8 @@ app.post("/api/payments/initialize", async (req, res) => {
         throw new Error("Paystack card initialization failed.");
       }
 
-      chargeAccepted = true;
-
-      await db.collection("bookings").doc(reference).update({
-        paymentProvider: "paystack",
+      await bookingRef.update({
+        paymentInitializationStatus: "accepted",
         paymentInitiatedAt: Timestamp.now()
       });
 
@@ -1388,6 +1600,8 @@ app.post("/api/payments/initialize", async (req, res) => {
       process.env.PAYHERO_CALLBACK_URL ||
       "https://talanta-sport-city-backend.onrender.com/api/payments/payhero-callback";
 
+    providerRequestStarted = true;
+
     const response = await axios.post(
       `${PAYHERO_URL}/api/v2/payments`,
       {
@@ -1413,12 +1627,10 @@ app.post("/api/payments/initialize", async (req, res) => {
       );
     }
 
-    chargeAccepted = true;
-
-    await db.collection("bookings").doc(reference).update({
-      paymentProvider: "payhero",
+    await bookingRef.update({
       payheroReference: payment.reference,
       payheroCheckoutRequestID: payment.CheckoutRequestID || null,
+      paymentInitializationStatus: "accepted",
       paymentInitiatedAt: Timestamp.now(),
       payheroStatus: payment.status || "QUEUED"
     });
@@ -1439,7 +1651,11 @@ app.post("/api/payments/initialize", async (req, res) => {
       error.response?.data || error.message
     );
 
-    if (reference && reservationCreated && !chargeAccepted) {
+    // Only release if the payment provider request was
+    // definitely NOT started. A timeout after sending the
+    // request can mean the provider accepted the payment.
+
+    if (reference && reservationCreated && !providerRequestStarted) {
       try {
         await releaseBooking(reference);
       } catch (releaseError) {
@@ -1448,23 +1664,32 @@ app.post("/api/payments/initialize", async (req, res) => {
           releaseError.message
         );
       }
+    } else if (reference && reservationCreated && providerRequestStarted) {
+      await db.collection("bookings").doc(reference).update({
+        paymentInitializationStatus: "unknown",
+        paymentInitializationError: getErrorMessage(error),
+        paymentInitializationFailedAt: Timestamp.now()
+      }).catch(updateError => {
+        console.error(
+          "Could not record payment initialization state:",
+          updateError.message
+        );
+      });
     }
 
     return res.status(400).json({
       status: false,
-      message:
-        error.response?.data?.message ||
-        error.response?.data?.data?.message ||
-        error.message ||
-        "Unable to start payment.",
-      reference: chargeAccepted ? reference : undefined
+      message: providerRequestStarted
+        ? "We could not confirm the payment request response. Do not pay again immediately. Keep your booking reference and check payment status or contact support."
+        : getErrorMessage(error),
+      reference: reference || undefined
     });
   }
 });
 
 // PAYSTACK CARD RETURN / VERIFICATION
 
-app.get("/api/payments/verify", async (req, res) => {
+app.get("/api/payments/verify", statusLimit, async (req, res) => {
   try {
     const reference = String(req.query.reference || "");
 
@@ -1474,6 +1699,12 @@ app.get("/api/payments/verify", async (req, res) => {
 
     const booking = await confirmCardPayment(reference);
 
+    if (booking.status !== "paid") {
+      return res.status(202).send(
+        "Payment received. Your booking is being reviewed. Please do not pay again."
+      );
+    }
+
     const seats = (booking.seats || [])
       .map(seat =>
         `Section ${booking.section}, Seat ${seat.number}`
@@ -1481,7 +1712,7 @@ app.get("/api/payments/verify", async (req, res) => {
       .map(escapeHTML)
       .join("<br>");
 
-    res.send(`
+    return res.send(`
       <!DOCTYPE html>
       <html lang="en">
       <head>
@@ -1538,7 +1769,7 @@ app.get("/api/payments/verify", async (req, res) => {
           <div class="ref">
             <strong>${escapeHTML(reference)}</strong>
           </div>
-          <p>Your individual PDF tickets have been sent to your email address.</p>
+          <p>Your individual PDF tickets will be sent to your email address.</p>
           <a href="${escapeHTML(FRONTEND_URL)}">Return to website</a>
         </div>
       </body>
@@ -1551,7 +1782,7 @@ app.get("/api/payments/verify", async (req, res) => {
       error.response?.data || error.message
     );
 
-    res.status(400).send(`
+    return res.status(400).send(`
       <h2>Payment not confirmed</h2>
       <p>${escapeHTML(error.message)}</p>
       <p>If you have paid, contact Talanta Sport City before paying again.</p>
@@ -1562,7 +1793,7 @@ app.get("/api/payments/verify", async (req, res) => {
 
 // CHECK PAYMENT STATUS
 
-app.get("/api/payments/status/:reference", async (req, res) => {
+app.get("/api/payments/status/:reference", statusLimit, async (req, res) => {
   try {
     const reference = String(req.params.reference || "");
 
@@ -1593,13 +1824,12 @@ app.get("/api/payments/status/:reference", async (req, res) => {
     ) {
       try {
         await confirmMpesaPayment(reference);
-
-        const refreshed = await bookingRef.get();
-        booking = refreshed.data();
-
       } catch (error) {
         console.log("PayHero M-Pesa status check:", error.message);
       }
+
+      const refreshed = await bookingRef.get();
+      booking = refreshed.data();
 
     } else if (
       booking.status === "paid" &&
@@ -1620,13 +1850,15 @@ app.get("/api/payments/status/:reference", async (req, res) => {
       ticketCount: booking.ticketIds?.length || 0,
       emailNotificationStatus: booking.emailNotificationStatus || "not_sent",
       paymentMethod: booking.paymentMethod,
-      paymentProvider: booking.paymentProvider || null
+      paymentProvider: booking.paymentProvider || null,
+      paymentReconciliationStatus:
+        booking.paymentReconciliationStatus || null
     });
 
   } catch (error) {
     console.error("Payment status error:", error.message);
 
-    res.status(500).json({
+    return res.status(500).json({
       status: false,
       message: "Unable to check payment status."
     });
@@ -1685,6 +1917,10 @@ app.post("/api/payments/payhero-callback", async (req, res) => {
     const confirmed = await confirmMpesaPayment(reference);
 
     if (confirmed.status !== "paid") {
+      if (confirmed.status === "payment_review") {
+        return res.sendStatus(200);
+      }
+
       throw new Error("Payment could not be finalized.");
     }
 
@@ -1746,6 +1982,10 @@ app.post("/api/payments/webhook", async (req, res) => {
     if (req.body.event === "charge.success") {
       const paystackReference = req.body.data.reference;
 
+      if (!validReference(paystackReference)) {
+        return res.sendStatus(200);
+      }
+
       const bookingSnap = await db.collection("bookings")
         .doc(paystackReference)
         .get();
@@ -1778,7 +2018,7 @@ app.post("/api/payments/webhook", async (req, res) => {
 
 // SECURE TICKET VERIFICATION / SINGLE-USE ENTRY
 
-app.post("/api/tickets/verify", async (req, res) => {
+app.post("/api/tickets/verify", scannerLimit, async (req, res) => {
   try {
     const scannerKey = req.headers["x-ticket-scanner-key"];
 
@@ -1948,6 +2188,44 @@ app.post("/api/admin/retry-ticket-email/:reference", async (req, res) => {
       message: "Unable to retry ticket email."
     });
   }
+});
+
+// NOT FOUND
+
+app.use((req, res) => {
+  res.status(404).json({
+    status: false,
+    message: "API endpoint not found."
+  });
+});
+
+// CENTRAL ERROR HANDLER
+
+app.use((error, req, res, next) => {
+  console.error("Request error:", error.message);
+
+  if (res.headersSent) {
+    return next(error);
+  }
+
+  if (error.message === "Origin not allowed by CORS") {
+    return res.status(403).json({
+      status: false,
+      message: "This website origin is not allowed."
+    });
+  }
+
+  if (error instanceof SyntaxError && error.status === 400 && "body" in error) {
+    return res.status(400).json({
+      status: false,
+      message: "Invalid JSON request."
+    });
+  }
+
+  return res.status(500).json({
+    status: false,
+    message: "An unexpected server error occurred."
+  });
 });
 
 // SERVER START
