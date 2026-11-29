@@ -1,16 +1,31 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080d19">
-<title>Talanta Sport City | Stadium Tickets</title>
+
+<title>Talanta Sport City | Bayern vs Ajax Tickets</title>
+
+<meta name="description" content="Book Bayern vs Ajax tickets at Raila Odinga International Stadium, Nairobi. Select your seats and pay securely using M-Pesa or bank card.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://www.talantasportscitytickets.com/">
+
+<meta property="og:title" content="Talanta Sport City | Bayern vs Ajax">
+<meta property="og:description" content="Book your stadium tickets online. Select your seats and secure your tickets.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.talantasportscitytickets.com/">
+
+<link rel="preconnect" href="https://images.unsplash.com">
+<link rel="preconnect" href="https://upload.wikimedia.org">
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{font-family:Arial,sans-serif;background:#080d19;color:#101827}
-
+button,input{font:inherit}
+button{touch-action:manipulation}
 header{background:rgba(5,12,25,.96);color:white;padding:15px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;position:relative;z-index:5}
 .logo{font-size:23px;font-weight:900;color:white;letter-spacing:1px}
 .logo span{display:block;font-size:11px;letter-spacing:5px}
@@ -20,7 +35,7 @@ nav a:hover{color:#f5b942}
 .container{max-width:1100px;margin:auto;padding:12px}
 .event{margin-bottom:16px}
 
-.banner{position:relative;min-height:610px;padding:75px 30px 110px;color:white;display:flex;flex-direction:column;justify-content:center;background-image:linear-gradient(90deg,rgba(3,8,20,.70),rgba(3,8,20,.12)),linear-gradient(0deg,rgba(3,8,20,.65),transparent 65%),url("https://images.unsplash.com/photo-1684085035830-2da55bb70375?auto=format&fit=crop&w=2400&q=85");background-size:cover;background-position:center 55%;background-repeat:no-repeat}
+.banner{position:relative;min-height:610px;padding:75px 30px 110px;color:white;display:flex;flex-direction:column;justify-content:center;background-image:linear-gradient(90deg,rgba(3,8,20,.70),rgba(3,8,20,.12)),linear-gradient(0deg,rgba(3,8,20,.65),transparent 65%),url("https://images.unsplash.com/photo-1684085035830-2da55bb70375?auto=format&fit=crop&w=1600&q=75");background-size:cover;background-position:center 55%;background-repeat:no-repeat}
 .banner:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,rgba(5,12,25,.5));pointer-events:none}
 .banner-content{position:relative;z-index:2;max-width:850px}
 .teams{display:flex;align-items:center;gap:22px;margin-bottom:25px}
@@ -36,7 +51,6 @@ nav a:hover{color:#f5b942}
 .buy-btn{display:inline-block;background:white;color:#111827;padding:17px 38px;border-radius:4px;text-decoration:none;font-size:19px;font-weight:bold;margin-top:25px}
 .buy-btn:hover{background:#ffc329}
 .start-price{margin-top:18px;font-size:16px!important}
-.start-price strong{font-weight:900}
 
 .details{display:grid;grid-template-columns:repeat(3,1fr);padding:22px;text-align:center;gap:10px;background:white;border-radius:12px;margin:-4px 10px 18px;position:relative;z-index:3;box-shadow:0 5px 20px rgba(0,0,0,.2)}
 .details strong{font-size:20px}
@@ -70,63 +84,14 @@ h2{font-size:23px}
 .ticket-control button{width:48px;height:43px;background:white;border:1px solid #cbd5e1;border-radius:7px;font-size:23px;cursor:pointer}
 .ticket-control strong{font-size:24px}
 
-/* TICKET CATEGORIES - 2 BY 2 GRID */
-.price-list{
-display:grid;
-grid-template-columns:repeat(2,minmax(0,1fr));
-gap:14px;
-padding:4px 0 15px;
-overflow:visible;
-}
-
-.price-card{
-width:100%;
-min-width:0;
-min-height:155px;
-border:1px solid #cbd5e1;
-border-radius:10px;
-padding:16px 10px;
-background:white;
-text-align:center;
-cursor:pointer;
-display:flex;
-flex-direction:column;
-align-items:center;
-justify-content:center;
-gap:9px;
-}
-
-.price-card strong{
-display:block;
-font-size:19px;
-}
-
+.price-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:4px 0 15px;width:100%}
+.price-card{width:100%;min-width:0;min-height:155px;border:1px solid #cbd5e1;border-radius:10px;padding:16px 10px;background:white;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px}
+.price-card strong{display:block;font-size:19px}
 .price-card small{color:#64748b}
 .price-card.active{border:2px solid #078343;background:#eaf8ef}
 .price-card.premium{border-color:#c99b32;background:#fffaf0}
 .price-card.premium.active{border:2px solid #b8860b;background:#fff1cc}
 .premium-note{color:#946200!important;font-weight:bold}
-
-/* FORCE THE 2 BY 2 GRID ON ALL SCREEN SIZES */
-.price-list{
-display:grid!important;
-grid-template-columns:repeat(2,minmax(0,1fr))!important;
-gap:14px!important;
-width:100%!important;
-overflow:visible!important;
-overflow-x:visible!important;
-}
-
-.price-card{
-display:flex!important;
-width:100%!important;
-min-width:0!important;
-max-width:100%!important;
-min-height:155px!important;
-flex-direction:column!important;
-align-items:center!important;
-justify-content:center!important;
-}
 
 .green-btn{background:#087d43;color:white;border:0;padding:16px;width:100%;font-weight:bold;font-size:17px;border-radius:6px;cursor:pointer}
 .green-btn:hover{background:#056735}
@@ -148,9 +113,9 @@ justify-content:center!important;
 
 label{display:block;font-size:14px;font-weight:bold;margin:16px 0 7px}
 input{width:100%;padding:13px;border:1px solid #cbd1da;border-radius:5px;font-size:15px}
-.payment{display:grid;grid-template-columns:1fr}
-.payment label{border:1px solid #ddd;padding:13px;border-radius:5px;display:flex;align-items:center;gap:9px}
-.payment input{width:auto}
+.payment{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.payment label{border:1px solid #ddd;padding:13px;border-radius:5px;display:flex;align-items:center;gap:9px;margin:0;cursor:pointer}
+.payment input{width:auto;accent-color:#087d43}
 
 footer{background:#080e1b;color:white;text-align:center;padding:30px;margin-top:35px}
 footer p{color:#bbb;margin-top:10px;font-size:13px}
@@ -158,6 +123,8 @@ footer p{color:#bbb;margin-top:10px;font-size:13px}
 .success-message{color:#087d43;font-weight:bold}
 .error-message{color:#c51d25}
 .pending-message{color:#805b00}
+
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f5b942;outline-offset:3px}
 
 @media(max-width:700px){
 header{justify-content:center;padding:14px 8px}
@@ -181,11 +148,12 @@ nav a{font-size:13px;margin:5px}
 .toolbar{gap:8px}
 .toolbar button{padding:11px 10px;font-size:12px}
 .buy-btn{padding:15px 28px}
-
-/* KEEP TICKET CATEGORIES IN TWO COLUMNS ON MOBILE */
-.price-list{
-grid-template-columns:repeat(2,minmax(0,1fr))!important;
+.price-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+.payment{grid-template-columns:1fr}
 }
+@media(prefers-reduced-motion:reduce){
+html{scroll-behavior:auto}
+*{animation:none!important;transition:none!important}
 }
 </style>
 </head>
@@ -197,7 +165,7 @@ grid-template-columns:repeat(2,minmax(0,1fr))!important;
 TALANTA
 <span>SPORTS CITY</span>
 </div>
-<nav>
+<nav aria-label="Main navigation">
 <a href="#home">Home</a>
 <a href="#event">Event</a>
 <a href="#stadium">Tickets</a>
@@ -210,13 +178,14 @@ TALANTA
 <section id="home" class="event">
 <div class="banner">
 <div class="banner-content">
+
 <div class="teams">
 <div class="team">
-<img src="https://upload.wikimedia.org/wikipedia/commons/0/0c/FC_Bayern_M%C3%BCnchen_Logo_2017.png" alt="Bayern Munich">
+<img src="https://upload.wikimedia.org/wikipedia/commons/0/0c/FC_Bayern_M%C3%BCnchen_Logo_2017.png" alt="Bayern Munich" width="72" height="72" fetchpriority="high">
 </div>
 <div class="team-divider"></div>
 <div class="team">
-<img src="https://upload.wikimedia.org/wikipedia/en/7/79/Ajax_Amsterdam.svg" alt="Ajax">
+<img src="https://upload.wikimedia.org/wikipedia/en/7/79/Ajax_Amsterdam.svg" alt="Ajax" width="72" height="72" loading="lazy">
 </div>
 </div>
 
@@ -244,9 +213,9 @@ TALANTA
 
 <div class="toolbar">
 <div>
-<button type="button" onclick="zoomMap(1)">＋</button>
-<button type="button" onclick="zoomMap(-1)">−</button>
-<button type="button" onclick="resetMap()">⟲</button>
+<button type="button" onclick="zoomMap(1)" aria-label="Zoom in">＋</button>
+<button type="button" onclick="zoomMap(-1)" aria-label="Zoom out">−</button>
+<button type="button" onclick="resetMap()" aria-label="Reset map">⟲</button>
 </div>
 <div>
 <button type="button" class="level active" onclick="changeLevel(1,this)">LEVEL 1</button>
@@ -262,7 +231,7 @@ TALANTA
 </div>
 
 <div class="map-wrap">
-<svg id="stadiumMap" viewBox="0 0 600 510" aria-label="Illustrative stadium seating map">
+<svg id="stadiumMap" viewBox="0 0 600 510" aria-label="Illustrative stadium seating map" role="img">
 <ellipse cx="300" cy="255" rx="260" ry="220" fill="#d8dde5" stroke="#aeb6c2" stroke-width="2"/>
 <ellipse cx="300" cy="255" rx="208" ry="171" fill="#edf0f5" stroke="#b4bdca" stroke-width="14"/>
 <ellipse cx="300" cy="255" rx="157" ry="124" fill="#d7dce5" stroke="#b4bdca" stroke-width="5"/>
@@ -281,14 +250,13 @@ TALANTA
 <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
 <h2>Ticket categories and quantity</h2>
 <div class="ticket-control">
-<button type="button" onclick="changeQuantity(-1)">−</button>
+<button type="button" onclick="changeQuantity(-1)" aria-label="Decrease quantity">−</button>
 <strong id="quantityDisplay">1</strong>
-<button type="button" onclick="changeQuantity(1)">+</button>
+<button type="button" onclick="changeQuantity(1)" aria-label="Increase quantity">+</button>
 </div>
 </div>
 
 <div class="price-list">
-
 <button type="button" class="price-card active" onclick="chooseCategory('Regular',2500,this)">
 <small>REGULAR</small>
 <strong>KSh 2,500</strong>
@@ -312,7 +280,6 @@ TALANTA
 <strong>KSh 75,000</strong>
 <small class="premium-note">LIMITED TO 100 TICKETS</small>
 </button>
-
 </div>
 <p class="muted premium-note">VVIP PREMIUM: KSh 75,000 per ticket. Only 100 tickets allocated.</p>
 </div>
@@ -351,22 +318,22 @@ TALANTA
 <section class="panel" id="booking">
 <div class="panel-inner">
 <h2>Complete your booking</h2>
-<p class="muted">Enter your details to continue to secure M-Pesa payment.</p>
+<p class="muted">Enter your details to continue to secure payment.</p>
 
 <form id="bookingForm">
 <label for="name">Full Name</label>
-<input id="name" required maxlength="100" placeholder="Your full name">
+<input id="name" required maxlength="100" autocomplete="name" placeholder="Your full name">
 
 <label for="phone">Phone Number</label>
-<input id="phone" type="tel" required maxlength="20" placeholder="07XXXXXXXX">
+<input id="phone" type="tel" required maxlength="20" autocomplete="tel" placeholder="07XXXXXXXX">
 
 <label for="email">Email Address</label>
-<input id="email" type="email" required maxlength="150" placeholder="Your email">
+<input id="email" type="email" required maxlength="150" autocomplete="email" placeholder="Your email">
 
-<label>Ticket Category</label>
+<label for="categoryInput">Ticket Category</label>
 <input id="categoryInput" readonly value="Regular - KSh 2,500">
 
-<label>Selected seats</label>
+<label for="selectedSeatsInput">Selected seats</label>
 <input id="selectedSeatsInput" readonly placeholder="No seats selected">
 
 <label>Payment method</label>
@@ -374,6 +341,10 @@ TALANTA
 <label>
 <input type="radio" name="method" value="mobile_money" checked>
 M-Pesa (PayHero)
+</label>
+<label>
+<input type="radio" name="method" value="card">
+Bank Card (Visa / Mastercard)
 </label>
 </div>
 
@@ -396,7 +367,10 @@ M-Pesa (PayHero)
 </footer>
 
 <script>
+"use strict";
+
 const BACKEND_URL="https://talanta-sport-city-backend.onrender.com";
+const REQUEST_TIMEOUT=20000;
 
 let level=1;
 let quantity=1;
@@ -410,6 +384,20 @@ let seatRequestToken=0;
 
 const $=id=>document.getElementById(id);
 const money=n=>"KSh "+Number(n).toLocaleString("en-KE");
+
+async function fetchWithTimeout(url,options={},timeout=REQUEST_TIMEOUT){
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),timeout);
+
+ try{
+  return await fetch(url,{
+   ...options,
+   signal:controller.signal
+  });
+ }finally{
+  clearTimeout(timer);
+ }
+}
 
 function sectionNumbers(){
  if(level===1)return Array.from({length:28},(_,i)=>101+i);
@@ -436,6 +424,8 @@ function drawMap(){
   rect.setAttribute("rx",3);
   rect.setAttribute("transform",`rotate(${angle*180/Math.PI+90} ${x} ${y})`);
   rect.setAttribute("class","map-section "+(section===num?"selected":""));
+  rect.setAttribute("role","button");
+  rect.setAttribute("aria-label","Section "+num);
   rect.addEventListener("click",()=>selectSection(num));
   group.appendChild(rect);
 
@@ -453,14 +443,17 @@ function drawMap(){
 function renderSections(){
  const root=$("sectionList");
  root.innerHTML="";
+
  sectionNumbers().forEach(num=>{
   const b=document.createElement("button");
   b.type="button";
   b.className="section-btn"+(section===num?" selected":"");
   b.textContent="Section "+num;
+  b.setAttribute("aria-pressed",String(section===num));
   b.onclick=()=>selectSection(num);
   root.appendChild(b);
  });
+
  $("sectionDescription").textContent=`Level ${level} · Sections ${sectionNumbers()[0]}–${sectionNumbers().slice(-1)[0]}`;
 }
 
@@ -470,8 +463,13 @@ function changeLevel(n,button){
  selectedSeats=[];
  currentSeats=[];
  seatRequestToken++;
+
  $("seatArea").hidden=true;
- document.querySelectorAll(".level").forEach(b=>b.classList.remove("active"));
+
+ document.querySelectorAll(".level").forEach(b=>{
+  b.classList.remove("active");
+ });
+
  button.classList.add("active");
  drawMap();
  renderSections();
@@ -481,7 +479,11 @@ function changeLevel(n,button){
 function chooseCategory(name,cost,button){
  category=name;
  price=cost;
- document.querySelectorAll(".price-card").forEach(b=>b.classList.remove("active"));
+
+ document.querySelectorAll(".price-card").forEach(b=>{
+  b.classList.remove("active");
+ });
+
  button.classList.add("active");
  update();
 }
@@ -492,6 +494,7 @@ function selectSection(num){
  currentSeats=[];
  seatRequestToken++;
  $("seatArea").hidden=true;
+
  drawMap();
  renderSections();
  update();
@@ -499,7 +502,11 @@ function selectSection(num){
 
 function changeQuantity(delta){
  quantity=Math.max(1,Math.min(20,quantity+delta));
- if(selectedSeats.length>quantity)selectedSeats=selectedSeats.slice(0,quantity);
+
+ if(selectedSeats.length>quantity){
+  selectedSeats=selectedSeats.slice(0,quantity);
+ }
+
  renderSeatGrid();
  update();
 }
@@ -512,6 +519,7 @@ async function findSeats(){
 
  const button=$("findSeatsButton");
  const requestToken=++seatRequestToken;
+
  button.disabled=true;
  button.textContent="LOADING AVAILABLE SEATS...";
  $("seatArea").hidden=false;
@@ -519,24 +527,43 @@ async function findSeats(){
  $("seatGrid").innerHTML="";
 
  try{
-  const response=await fetch(`${BACKEND_URL}/api/seats/${level}/${section}`);
+  const response=await fetchWithTimeout(
+   `${BACKEND_URL}/api/seats/${level}/${section}`
+  );
+
   const result=await response.json();
 
   if(requestToken!==seatRequestToken)return;
+
   if(!response.ok||!result.status||!Array.isArray(result.seats)){
    throw new Error(result.message||"Could not load seats.");
   }
 
   currentSeats=result.seats;
   selectedSeats=[];
+
   renderSeatGrid();
-  $("seatMessage").textContent=`Level ${level}, Section ${section}: choose ${quantity} seat(s).`;
-  $("seatArea").scrollIntoView({behavior:"smooth",block:"start"});
+
+  $("seatMessage").textContent=
+   `Level ${level}, Section ${section}: choose ${quantity} seat(s).`;
+
+  $("seatArea").scrollIntoView({
+   behavior:"smooth",
+   block:"start"
+  });
+
  }catch(error){
-  $("seatMessage").textContent=error.message;
+  if(requestToken===seatRequestToken){
+   $("seatMessage").textContent=
+    error.name==="AbortError"
+     ?"Seat loading timed out. Please try again."
+     :error.message;
+  }
  }finally{
-  button.disabled=false;
-  button.textContent="🔎 FIND MY SEATS";
+  if(requestToken===seatRequestToken){
+   button.disabled=false;
+   button.textContent="🔎 FIND MY SEATS";
+  }
  }
 }
 
@@ -549,6 +576,7 @@ function renderSeatGrid(){
   b.type="button";
   b.className="seat";
   b.textContent=seat.number;
+
   const unavailable=seat.status!=="available";
 
   if(unavailable){
@@ -558,6 +586,8 @@ function renderSeatGrid(){
   }else if(selectedSeats.includes(seat.number)){
    b.classList.add("selected");
   }
+
+  b.setAttribute("aria-pressed",String(selectedSeats.includes(seat.number)));
 
   b.onclick=()=>{
    if(unavailable)return;
@@ -569,6 +599,7 @@ function renderSeatGrid(){
      alert("You have already selected the required number of seats.");
      return;
     }
+
     selectedSeats.push(seat.number);
    }
 
@@ -585,13 +616,19 @@ function continueToCheckout(){
   alert("Please choose a stadium section.");
   return;
  }
+
  if(selectedSeats.length!==quantity){
   alert(`Please select exactly ${quantity} available seat(s).`);
   return;
  }
 
- $("selectedSeatsInput").value=selectedSeats.slice().sort((a,b)=>a-b).join(", ");
- $("booking").scrollIntoView({behavior:"smooth",block:"start"});
+ $("selectedSeatsInput").value=
+  selectedSeats.slice().sort((a,b)=>a-b).join(", ");
+
+ $("booking").scrollIntoView({
+  behavior:"smooth",
+  block:"start"
+ });
 }
 
 function update(){
@@ -604,9 +641,16 @@ function update(){
  $("sumTotal").textContent=money(price*quantity);
  $("payTotal").textContent=money(price*quantity);
  $("categoryInput").value=category+" - "+money(price);
- $("selectedSeatsInput").value=selectedSeats.slice().sort((a,b)=>a-b).join(", ");
 
- $("payButton").textContent="PAY WITH M-PESA";
+ $("selectedSeatsInput").value=
+  selectedSeats.slice().sort((a,b)=>a-b).join(", ");
+
+ const method=
+  document.querySelector('input[name="method"]:checked')?.value
+  ||"mobile_money";
+
+ $("payButton").textContent=
+  method==="card"?"PAY WITH BANK CARD":"PAY WITH M-PESA";
 }
 
 function zoomMap(n){
@@ -619,7 +663,8 @@ function resetMap(){
  drawMap();
 }
 
-/* PAYHERO M-PESA PAYMENT STATUS CHECKING */
+/* PAYMENT STATUS CHECKING */
+
 async function checkMpesaPayment(reference){
  const message=$("message");
  const button=$("payButton");
@@ -632,19 +677,22 @@ async function checkMpesaPayment(reference){
   let result;
 
   try{
-   response=await fetch(
+   response=await fetchWithTimeout(
     `${BACKEND_URL}/api/payments/status/${encodeURIComponent(reference)}`,
-    {method:"GET",headers:{"Accept":"application/json"}}
+    {method:"GET",headers:{"Accept":"application/json"}},
+    25000
    );
+
    result=await response.json();
+
   }catch(error){
-   message.textContent="Checking PayHero payment status. Please keep this page open...";
+   message.textContent="Checking PayHero payment status. Please keep this page open.";
    message.className="pending-message";
    continue;
   }
 
   if(!response.ok){
-   message.textContent=result.message||"Payment status is still being checked...";
+   message.textContent=result.message||"Payment status is still being checked.";
    message.className="pending-message";
    continue;
   }
@@ -674,61 +722,103 @@ async function checkMpesaPayment(reference){
   );
 
   if(paid){
-   message.textContent="PayHero payment confirmed! Your booking has been completed. Please check your email for your ticket confirmation.";
+   message.textContent=
+    "PayHero payment confirmed! Your booking has been completed. Please check your email for your ticket confirmation.";
+
    message.className="success-message";
    button.textContent="PAYMENT CONFIRMED";
    button.disabled=true;
+
    return true;
   }
 
   if(failed){
-   throw new Error(result.message||"M-Pesa payment was not completed. Please check your M-Pesa messages.");
+   throw new Error(
+    result.message||"M-Pesa payment was not completed. Please check your M-Pesa messages."
+   );
   }
 
-  message.textContent="PayHero M-Pesa request is being processed. Check your phone and enter your M-Pesa PIN. Waiting for payment confirmation...";
+  message.textContent=
+   "PayHero M-Pesa request is being processed. Check your phone and enter your M-Pesa PIN. Waiting for confirmation.";
+
   message.className="pending-message";
  }
 
- throw new Error("Payment confirmation has not arrived yet. Please check your M-Pesa messages before trying again.");
+ throw new Error(
+  "Payment confirmation has not arrived yet. Check your M-Pesa messages before trying again."
+ );
 }
+
+/* UPDATE BUTTON WHEN PAYMENT METHOD CHANGES */
+
+document.querySelectorAll('input[name="method"]').forEach(input=>{
+ input.addEventListener("change",update);
+});
+
+/* BOOKING AND PAYMENT INITIALIZATION */
 
 $("bookingForm").addEventListener("submit",async e=>{
  e.preventDefault();
 
  if(!section||selectedSeats.length!==quantity){
-  $("message").textContent="Please select your exact seats before payment.";
+  $("message").textContent=
+   "Please select your exact seats before payment.";
+
   $("message").className="error-message";
-  $("stadium").scrollIntoView({behavior:"smooth"});
+
+  $("stadium").scrollIntoView({
+   behavior:"smooth"
+  });
+
   return;
  }
 
  const name=$("name").value.trim();
  const phone=$("phone").value.trim();
  const email=$("email").value.trim();
+
+ const selectedMethod=
+  document.querySelector('input[name="method"]:checked')?.value
+  ||"mobile_money";
+
  const message=$("message");
  const button=$("payButton");
 
+ if(!name||!phone||!email){
+  message.textContent="Please complete all customer details.";
+  message.className="error-message";
+  return;
+ }
+
  button.disabled=true;
- button.textContent="CONNECTING TO PAYHERO...";
+ button.textContent=
+  selectedMethod==="card"
+   ?"CONNECTING TO PAYSTACK..."
+   :"CONNECTING TO PAYHERO...";
+
  message.className="pending-message";
  message.textContent="Preparing your seat reservation...";
 
  try{
-  const response=await fetch(BACKEND_URL+"/api/payments/initialize",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({
-    name,
-    phone,
-    email,
-    quantity,
-    payment_method:"mobile_money",
-    ticket_type:category,
-    stadium_level:level,
-    section,
-    selected_seats:selectedSeats.slice().sort((a,b)=>a-b)
-   })
-  });
+  const response=await fetchWithTimeout(
+   BACKEND_URL+"/api/payments/initialize",
+   {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+     name,
+     phone,
+     email,
+     quantity,
+     payment_method:selectedMethod,
+     ticket_type:category,
+     stadium_level:level,
+     section,
+     selected_seats:selectedSeats.slice().sort((a,b)=>a-b)
+    })
+   },
+   35000
+  );
 
   const result=await response.json();
 
@@ -736,8 +826,29 @@ $("bookingForm").addEventListener("submit",async e=>{
    throw new Error(result.message||"Payment initialization failed.");
   }
 
+  /* PAYSTACK BANK CARD */
+
+  if(selectedMethod==="card"){
+   if(
+    result.provider!=="paystack"||
+    !result.authorization_url
+   ){
+    throw new Error("Unable to initialize bank card payment.");
+   }
+
+   message.textContent="Redirecting to secure Paystack checkout...";
+   message.className="pending-message";
+
+   window.location.assign(result.authorization_url);
+   return;
+  }
+
+  /* PAYHERO M-PESA */
+
   if(result.provider!=="payhero"){
-   throw new Error("The server did not confirm PayHero as the M-Pesa payment provider. Please contact support.");
+   throw new Error(
+    "The server did not confirm PayHero as the M-Pesa payment provider."
+   );
   }
 
   const reference=
@@ -746,27 +857,37 @@ $("bookingForm").addEventListener("submit",async e=>{
    result.external_reference;
 
   if(!reference){
-   throw new Error("PayHero did not return a booking reference. Please contact support before retrying.");
+   throw new Error(
+    "PayHero did not return a booking reference. Please contact support before retrying."
+   );
   }
 
-  message.textContent="PayHero M-Pesa request submitted. Check your phone and enter your M-Pesa PIN. Do not close this page.";
+  message.textContent=
+   "PayHero M-Pesa request submitted. Check your phone and enter your M-Pesa PIN. Do not close this page.";
+
   message.className="pending-message";
   button.textContent="WAITING FOR M-PESA...";
 
   await checkMpesaPayment(reference);
 
  }catch(err){
-  message.textContent=err.message+" If you have already received an M-Pesa prompt or paid, check your M-Pesa messages before retrying.";
+  message.textContent=
+   err.name==="AbortError"
+    ?"The payment request timed out. Check your M-Pesa messages or booking status before retrying."
+    :err.message+" If you have already received an M-Pesa prompt or paid, check your M-Pesa messages before retrying.";
+
   message.className="error-message";
   button.disabled=false;
-  button.textContent="PAY WITH M-PESA";
+  update();
  }
 });
+
+/* INITIALIZE WEBSITE */
 
 drawMap();
 renderSections();
 update();
-</script>
 
+</script>
 </body>
 </html>
